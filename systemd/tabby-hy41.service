@@ -1,0 +1,18 @@
+[Unit]
+Description=TabbyAPI + ExLlamaV3 1.7.6 serving Hy4.1-flash EXL3 4.0bpw with DFly drafter
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/projects/tabbyAPI-176
+# EXL3_GRAPHS=1 keeps CUDA graph capture enabled (the CUDA default).
+# EXL3_BC_MLA and EXL3_BC_DSA enable the graph-captured decode blocks for MLA and DSA attention (also on by default).
+Environment="EXL3_GRAPHS=1"
+Environment="EXL3_BC_MLA=1"
+Environment="EXL3_BC_DSA=1"
+ExecStart=%h/.venvs/exl3-176/bin/python main.py --config %h/models/tabby-config.yml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

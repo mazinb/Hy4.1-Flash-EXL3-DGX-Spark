@@ -1,0 +1,81 @@
+{
+  "hardware": "1x NVIDIA DGX Spark (GB10, 128 GB unified memory)",
+  "date": "2026-12-27",
+  "benchmark": {
+    "script": "bench/hy4_speed_quick.py",
+    "method": "single stream, concurrency 1; prose prompt capped at 700 output tokens, code prompt capped at 900; decode tok/s = completion_tokens / (total time - time to first token)"
+  },
+  "results": [
+    {
+      "setup": "vLLM, abliterated Hy4.1 NVFP4, tensor parallel across 2 Sparks (baseline)",
+      "prose_tok_s": 13.34,
+      "code_tok_s": 13.76,
+      "source": "saved benchmark JSON"
+    },
+    {
+      "setup": "Xylolabs EXL3 4.0bpw, TabbyAPI / ExLlamaV3 1.7.5, no DFly drafter, one Spark, 262,144 context, Q8 cache",
+      "prose_tok_s": 22.35,
+      "code_tok_s": 22.21,
+      "note": "direct request; a second run issued through the agent gateway measured 22.18 / 22.08",
+      "source": "saved results file"
+    },
+    {
+      "setup": "Xylolabs EXL3 4.0bpw, ExLlamaV3 1.7.5, no DFly drafter, one Spark (the other node), after stopping a periodic page-cache clearing container",
+      "prose_tok_s": 17.2,
+      "code_tok_s": 18.3,
+      "source": "recorded test result"
+    },
+    {
+      "setup": "Xylolabs EXL3 4.0bpw + Honkware DFly drafter, ExLlamaV3 1.7.6, dynamic draft length, weights read over a network mount",
+      "prose_tok_s": 25.5,
+      "code_tok_s": 28.9,
+      "source": "server log"
+    },
+    {
+      "setup": "Same, weights on local SSD, fixed draft length 3, run 1",
+      "prose_tok_s": 26.69,
+      "code_tok_s": 27.41,
+      "server_log_tok_s": {
+        "prose": 26.6,
+        "code": 27.4
+      },
+      "draft_acceptance": {
+        "prose": "328/1116",
+        "code": "448/1356"
+      },
+      "source": "client measurement reported at test time; server log"
+    },
+    {
+      "setup": "Same, weights on local SSD, fixed draft length 3, run 2",
+      "prose_tok_s": 25.3,
+      "code_tok_s": 27.94,
+      "server_log_tok_s": {
+        "prose": 25.2,
+        "code": 27.9
+      },
+      "draft_acceptance": {
+        "prose": "315/1155",
+        "code": "453/1341"
+      },
+      "source": "saved benchmark JSON; server log"
+    }
+  ],
+  "load_time_seconds": {
+    "weights_over_network_mount": 862,
+    "weights_on_local_ssd": 37.3,
+    "source": "server log, 'Model loaded in' lines"
+  },
+  "serving": {
+    "context_tokens": 360448,
+    "kv_cache": "Q8",
+    "vision": "enabled; vision modules loaded",
+    "tool_calls": "parsed (hy3 tool format) in agent requests",
+    "reasoning_effort_values": [
+      "no_think",
+      "high"
+    ]
+  },
+  "not_verified": [
+    "CUDA graph capture was enabled in the environment but the logs do not confirm that graphs were used"
+  ]
+}

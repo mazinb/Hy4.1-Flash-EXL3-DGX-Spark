@@ -1,0 +1,31 @@
+network:
+  host: 0.0.0.0
+  port: 8000
+  # Auth is disabled in our setup, which is only safe on a trusted private network.
+  # Set disable_auth: false and configure an API key before exposing the port.
+  disable_auth: true
+
+model:
+  model_dir: /home/user/models
+  model_name: hy4-exl3-xylolabs-dfly
+  inline_model_loading: false
+  # Answer to the model name "hy4.1-flash" as well as the directory name.
+  use_dummy_models: true
+  dummy_model_names: ["hy4.1-flash"]
+  max_seq_len: 360448
+  cache_size: 360448
+  cache_mode: Q8
+  gpu_split_auto: true
+  # Keep the 33 GB Engram n-gram table on SSD instead of loading it into RAM.
+  ngram_ram: false
+  vision: true
+  tool_format: auto
+  reasoning: true
+
+draft_model:
+  # Use the DFly drafter stored inside the model directory (mtp.safetensors).
+  draft_mode: mtp
+  # Fixed draft length of 3 tokens per speculative step.
+  draft_num_tokens: 3
+  dynamic_draft: false
+  draft_confidence: 0.4
