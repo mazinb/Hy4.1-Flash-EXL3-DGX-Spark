@@ -25,6 +25,25 @@ Single stream, concurrency 1, measured with [`bench/hy4_speed_quick.py`](bench/h
 
 Other checks on the running server: the vision modules load and an image request was answered; tool calls are parsed (hy3 tool format); reasoning works, and the chat template accepts `reasoning_effort` of `no_think` or `high` only. A 204,028-token prompt was processed successfully within the 360,448-token context.
 
+## Comparison with the 2 × Spark build
+
+Same model, greedy single stream, concurrency 1, no tools, thinking off (`reasoning_effort: no_think`), measured with the pinned upstream clients ([MiaAI-Lab `describe/bench.py`](https://raw.githubusercontent.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/1035d447827b390a0c5e188dbb744d1b74265940/tools/bench.py) and [TonyD2Wild `bench_decode.py`](https://raw.githubusercontent.com/tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark/2fe0eb57429013c0ccb1c6535339ae61a9e44d9a/bench/bench_decode.py)) against [chishiki37/Hy4.1-Flash-EXL3-2x-DGX-Spark](https://github.com/chishiki37/Hy4.1-Flash-EXL3-2x-DGX-Spark) (custom ExLlamaV3 `a7c9ade` + DFly 4, TP=2, 1,048,576 context). Ours is the recipe here, fixed 3-token DFly draft, 360,448 context. Only runs with no concurrent requests are included. Client TTFT includes ~0.14 s HTTP/SSE overhead; prefill tok/s is prompt tokens / TTFT, not a pure GPU measurement.
+
+| Metric | Ours (1 × GB10) | Reference (2 × GB10) | Ours / theirs |
+|---|---:|---:|---:|
+| Mia essay decode, median of 3 × 256 tok (tok/s) | 24.83 | 25.08 | 0.99 |
+| Mia essay TTFT, median (s) | 0.375 | 0.250 | 1.50 |
+| Tony mixed 6 prompts, clean aggregate (tok/s) | 33.60 | 33.20 | 1.01 |
+| Tony conventional median (tok/s) | 31.92 | 31.49 | 1.01 |
+| Mia prefill 2K, median (tok/s) | 794.8 | 751.2 | 1.06 |
+| Mia prefill 8K, median (tok/s) | 925.3 | 1,103.6 | 0.84 |
+| Mia prefill 32K, median (tok/s) | 1,041.3 | 1,182.3 | 0.88 |
+| Mia prefill TTFT 2K / 8K / 32K, median (s) | 2.51 / 8.52 / 30.19 | 2.65 / 7.14 / 26.58 | — |
+
+- The clean Tony aggregate covers all six prompts by combining uncontended requests from two sessions (prompts 1–2 from one, 3–6 from the other); output lengths differ slightly (2,583 vs 2,602 tokens) because generation is not bit-exact. Restricted same-prompt comparisons: prompts 1–3, 31.83 vs 31.18 tok/s; prompts 3–6, 32.98 vs 32.28 tok/s. The Mia decode median is also from the uncontended session, since a later rerun of that suite overlapped unrelated traffic.
+- Short-prompt decode runs on par with two Sparks; tensor parallelism retains an edge on long-prefill throughput (8K/32K), while 2K prefill is slightly faster here.
+- Machine-readable numbers: [`results/comparison.json`](results/comparison.json).
+
 ## Requirements
 
 - One NVIDIA DGX Spark (GB10, 128 GB unified memory). While serving, about 16 GB of memory was still available.

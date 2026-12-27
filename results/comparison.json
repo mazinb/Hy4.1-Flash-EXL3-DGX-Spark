@@ -1,0 +1,40 @@
+{
+  "description": "Clean single-stream comparison: this 1x GB10 recipe vs chishiki37/Hy4.1-Flash-EXL3-2x-DGX-Spark (2x GB10). Only runs with no concurrent traffic are used.",
+  "method": {
+    "clients": ["MiaAI-Lab describe/bench.py (decode, prefill)", "TonyD2Wild bench_decode.py (6 prompts, 512-token cap)"],
+    "settings": "greedy, temperature 0, streamed, concurrency 1, no tools, chat_template_kwargs.reasoning_effort=no_think, already warm server",
+    "ours": "TabbyAPI + ExLlamaV3 1.7.6, Xylolabs/Hy4.1-flash-EXL3-4.0bpw, fixed 3-token DFly draft, 360448 context",
+    "reference": "chishiki37/Hy4.1-Flash-EXL3-2x-DGX-Spark, ExLlamaV3 a7c9ade + DFly 4, TP=2, 1048576 context",
+    "caveat": "Client TTFT includes ~0.14 s HTTP/SSE overhead; prefill tok/s = prompt tokens / TTFT (not pure GPU time)."
+  },
+  "mia_decode": {
+    "ours_clean_median_tok_s": 24.83,
+    "ours_clean_median_ttft_s": 0.375,
+    "ours_clean_runs_tok_s": [23.52, 24.83, 27.23],
+    "ours_clean_runs_ttft_s": [0.382, 0.375, 0.375],
+    "reference_median_tok_s": 25.08,
+    "reference_median_ttft_s": 0.250,
+    "ratio_tok_s": 0.990
+  },
+  "tony_mixed": {
+    "ours_clean_aggregate_tok_s": 33.60,
+    "ours_clean_output_tokens": 2583,
+    "ours_clean_conventional_median_tok_s": 31.92,
+    "ours_clean_prompt_sources": ["uncontended session A: prompts 1-2", "uncontended session B: prompts 3-6"],
+    "ours_clean_p1_p3_aggregate_tok_s": 31.83,
+    "ours_clean_p3_p6_aggregate_tok_s": 32.98,
+    "reference_aggregate_tok_s": 33.20,
+    "reference_output_tokens": 2602,
+    "reference_conventional_median_tok_s": 31.49,
+    "reference_p1_p3_aggregate_tok_s": 31.18,
+    "reference_p3_p6_aggregate_tok_s": 32.28,
+    "ratio_aggregate": 1.012
+  },
+  "mia_prefill": {
+    "ours_clean_median_tok_s": {"2048": 794.76, "8192": 925.34, "32768": 1041.27},
+    "ours_clean_median_ttft_s": {"2048": 2.510, "8192": 8.516, "32768": 30.191},
+    "reference_median_tok_s": {"2048": 751.20, "8192": 1103.58, "32768": 1182.33},
+    "reference_median_ttft_s": {"2048": 2.648, "8192": 7.140, "32768": 26.579},
+    "ratio_tok_s": {"2048": 1.058, "8192": 0.838, "32768": 0.881}
+  }
+}
